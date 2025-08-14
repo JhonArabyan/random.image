@@ -1,0 +1,43 @@
+import telebot
+import os, random, requests
+bot = telebot.TeleBot("8351363146:AAHTWyJbgShUnf9JhpyaPR0tGNLtC2D9V5k")
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    bot.reply_to(message, "Привет! Я твой Telegram бот. Напиши /help чтобы всё узнать!")
+
+@bot.message_handler(commands=['mem'])
+def send_mem(message):
+    with open('imadge_bot/imadge/mem1.jpeg', 'rb') as f:  
+        bot.send_photo(message.chat.id, f)
+
+@bot.message_handler(commands=['mem2'])
+def send_mem2(message):
+    imadge = random.choice(os.listdir('imadge_bot/imadge'))
+    with open(f'imadge_bot/imadge/{imadge}', 'rb') as f:
+        bot.send_photo(message.chat.id, f)
+
+def get_duck_image_url():    
+    url = 'https://random-d.uk/api/random'
+    res = requests.get(url)
+    data = res.json()
+    return data['url']
+    
+@bot.message_handler(commands=['duck'])
+def duck(message):
+    '''По команде duck вызывает функцию get_duck_image_url и отправляет URL изображения утки'''
+    image_url = get_duck_image_url()
+    bot.reply_to(message, image_url)
+
+def get_dog_image_url():    
+    url = 'https://random.dog/woof.json'
+    res = requests.get(url)
+    data = res.json()
+    return data['url']
+
+@bot.message_handler(commands=['dog'])
+def dog(message):
+    image_url = get_dog_image_url()
+    bot.reply_to(message, image_url)
+
+bot.polling()
